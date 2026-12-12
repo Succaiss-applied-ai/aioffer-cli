@@ -23,3 +23,14 @@ jobs:
       - run: pnpm test:cli
       - run: pnpm check:cloud
       - run: node dist/local/cli.js doctor
+      - name: 构建并验证 Rust 版
+        working-directory: rust
+        run: |
+          cargo fmt --check
+          cargo build --release --locked
+          cargo test --release --locked
+          cargo clippy --release --locked --all-targets -- -D warnings
+          ./target/release/aioffer doctor
+          node tests/parity.mjs
+          node tests/workflow.mjs
+          node tests/lifecycle.mjs
